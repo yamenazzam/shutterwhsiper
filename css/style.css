@@ -415,24 +415,29 @@ h3 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
   .genre { position: relative; height: 15rem; overflow: hidden; }
   .genre img, .genre.on img { clip-path: none; animation: none; }
   .genre > span { padding: 1.25rem; font-size: 1.05rem; }
+  .genre.on b { transform: none; }
   .genre:nth-child(odd) > span { border-left: 0; }
 }
 
 @media (max-width: 700px) {
   .covers { grid-template-columns: 1fr 1fr; }
   .shots { gap: 0.3rem; }
-  .stage-title { padding-top: 0; }
   .top { display: none; }
-  .stage { --u: 1vw; }
-  .stage .btn { margin-top: -0.25rem; }
-  .t1 { --x: 17%; --y: 23%; --w: 33; }
-  .t2 { --x: 52%; --y: 17%; --w: 29; }
-  .t3 { --x: 78%; --y: 34%; --w: 43; }
-  .t4 { --x: 86%; --y: 17%; --w: 25; }
-  .t5 { --x: 27%; --y: 70%; --w: 46; }
-  .t6 { --x: 82%; --y: 71%; --w: 32; }
-  .t7 { --x: 66%; --y: 89%; --w: 48; }
-  .t8 { --x: 20%; --y: 86%; --w: 30; }
+  /* Prints are placed in the space below the header (--y is a share of it) and shrink on
+     short screens, so they never reach the title even with the browser bar showing. */
+  .stage { --u: min(1vw, 0.5svh); min-height: 30rem; }
+  .stage-title { padding-top: 5rem; }
+  .stage-title p { margin: 0.4rem 0 0; }
+  .stage .btn { margin-top: 0; }
+  .tile { top: calc(5rem + (100% - 5rem) * var(--y)); }
+  .t1 { --x: 18%; --y: 0.18; --w: 29; }
+  .t2 { --x: 51%; --y: 0.12; --w: 24; }
+  .t3 { --x: 70%; --y: 0.295; --w: 38; }
+  .t4 { --x: 84%; --y: 0.12; --w: 23; }
+  .t5 { --x: 28%; --y: 0.715; --w: 40; }
+  .t6 { --x: 80%; --y: 0.745; --w: 27; }
+  .t7 { --x: 64%; --y: 0.915; --w: 38; }
+  .t8 { --x: 21%; --y: 0.885; --w: 25; }
 }
 
 @media (max-width: 560px) {
