@@ -339,9 +339,62 @@ h3 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
 .lb.prev { left: 1rem; top: 50%; translate: 0 -50%; }
 .lb.next { right: 1rem; top: 50%; translate: 0 -50%; }
 
+/* ---------- Full portfolio page ---------- */
+.gallery-page { --edge: var(--gap); }
+.gallery-page .rail { display: none; }
+.gallery-page h2 { font-size: clamp(1.75rem, 4.6vw, 3.25rem); }
+.gallery-page figcaption, .stage-title .btn { font-variant-numeric: lining-nums; }
+.gallery-hero { padding: clamp(8rem, 17vh, 12rem) var(--edge) clamp(3rem, 6vw, 5rem); text-align: center; }
+.gallery-hero h1 { white-space: nowrap; font-size: clamp(1.75rem, 8.6vw, 9rem); font-weight: 800; text-transform: uppercase; line-height: 1; }
+.gallery-hero > p { max-width: 34rem; margin: 1rem auto clamp(2rem, 4vw, 3.5rem); text-wrap: balance; }
+.focus { display: inline-block; animation: focus-pull 0.9s calc(var(--i) * 45ms) both ease-out; }
+@keyframes focus-pull { from { opacity: 0; filter: blur(16px); transform: translateX(-14px); } }
+.covers { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem; }
+.covers li { animation: rise 0.9s 0.35s both var(--ease); }
+.covers li:nth-child(even) { animation-delay: 0.5s; }
+@keyframes rise { from { opacity: 0; transform: translateY(60px); } }
+.covers a { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; max-height: 50vh; overflow: hidden; border-radius: var(--radius); background: var(--panel); }
+.covers img { filter: grayscale(1) brightness(0.8); transition: transform 1s var(--ease), filter 0.8s; }
+.covers a:hover img, .covers a:focus-visible img { transform: scale(1.07); filter: none; }
+.covers span { position: absolute; inset: auto 0 0; padding: 4rem 1.1rem 1rem; text-align: left; color: #fff; background: linear-gradient(0deg, rgb(8 8 8 / 0.88), transparent); }
+.covers b { display: block; font: 700 1.1rem/1.2 var(--display); }
+.covers small { font-size: 0.95rem; color: #d6d6d6; }
+
+.tabs { position: sticky; top: 0; z-index: 80; background: rgb(19 19 19 / 0.97); border-bottom: 1px solid var(--line); }
+.tabs ul { display: flex; gap: clamp(1.25rem, 2.6vw, 2.5rem); overflow-x: auto; scrollbar-width: none; padding-inline: var(--edge); position: relative; }
+.tabs li:first-child { margin-left: auto; }
+.tabs li:last-child { margin-right: auto; }
+.tabs a { display: block; padding: 1.4rem 0 1.25rem; white-space: nowrap; color: #b5b5b5; font: 700 0.9rem/1 var(--display); border-bottom: 2px solid transparent; transition: color 0.3s, border-color 0.3s; }
+.tabs a:hover, .tabs a.on { color: #fff; }
+.tabs a.on { border-color: #fff; }
+.tabs a:focus-visible { outline-offset: -4px; }
+
+.folder { padding: clamp(3rem, 6vw, 5.5rem) var(--edge) 0; }
+.folder-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; margin-bottom: 2rem; }
+.folder h3 { margin: 3.5rem 0 1.25rem; }
+.folder-head + h3 { margin-top: 0; }
+.jump { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.jump a { padding: 0.45rem 1rem; border: 1px solid #4a4a4a; border-radius: 3rem; color: #e4e4e4; line-height: 1.4; transition: background-color 0.3s, color 0.3s; }
+.jump a:hover { background: #fff; color: #111; }
+.jump small { font-size: 0.85em; opacity: 0.7; }
+
+/* Rows share one height: every photo grows in proportion to its own shape, so nothing is cropped. */
+.shots { --h: clamp(9.5rem, 18vw, 18rem); display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.shots::after { content: ""; flex: 9999 0 0; }
+.shots li { flex: var(--r) 1 calc(var(--r) * var(--h)); aspect-ratio: var(--r); min-width: 0; }
+.shots a { display: block; height: 100%; overflow: hidden; border-radius: 0.3rem; background: var(--panel); }
+.shots img { transition: opacity 0.8s, filter 0.8s, transform 0.9s var(--ease); }
+.js .shots img:not(.in) { opacity: 0; filter: blur(12px); transform: scale(1.05); }
+.shots a:hover img { transform: scale(1.05); }
+.gallery-end { padding: var(--section) var(--edge); text-align: center; }
+.gallery-end .btn { margin-top: 1.5rem; }
+/* The small copy shows at once while the large one loads. */
+.gallery-page .lightbox img { background: center / contain no-repeat; }
+
 /* ---------- Smaller screens ---------- */
 @media (max-width: 1180px) {
   .rail { display: none; }
+  .covers { grid-template-columns: repeat(3, 1fr); }
   .cards { grid-template-columns: 1fr 1fr; }
 }
 
@@ -366,6 +419,8 @@ h3 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
 }
 
 @media (max-width: 700px) {
+  .covers { grid-template-columns: 1fr 1fr; }
+  .shots { gap: 0.3rem; }
   .stage-title { padding-top: 0; }
   .top { display: none; }
   .stage { --u: 1vw; }

@@ -26,17 +26,22 @@
 
   /* ---------- In-page links ---------- */
   let stageTrigger;
+  const goTo = (target, smooth) => {
+    // The portfolio is pinned while it opens, so land where the photos are spread out.
+    const top = target.id === "portfolio" && stageTrigger
+      ? stageTrigger.start + (stageTrigger.end - stageTrigger.start) * 0.9
+      : target.getBoundingClientRect().top + scrollY - (target.id === "home" ? 0 : header.offsetHeight - 1);
+    scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
+  };
+  // Arriving from another page at a section, such as index.html#contact
+  const arriving = location.hash.length > 1 && location.hash !== "#home" ? document.getElementById(location.hash.slice(1)) : null;
   $$('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
     const target = $(a.getAttribute("href"));
     if (!target) return;
     e.preventDefault();
     setMenu(false);
     if (a.dataset.type) $("#type").value = a.dataset.type;
-    // The portfolio is pinned while it opens, so land where the photos are spread out.
-    const top = target.id === "portfolio" && stageTrigger
-      ? stageTrigger.start + (stageTrigger.end - stageTrigger.start) * 0.9
-      : target.getBoundingClientRect().top + scrollY - (target.id === "home" ? 0 : header.offsetHeight - 1);
-    scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+    goTo(target, !reduced);
     history.replaceState(null, "", a.getAttribute("href"));
     if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
     target.style.outline = "none";
@@ -237,9 +242,16 @@
     Promise.all([first.decode().catch(() => {}), document.fonts?.ready]),
     new Promise((r) => setTimeout(r, 3000))
   ]);
+  if (arriving) {
+    // Someone heading for a section should not sit through the opening.
+    clearTimeout(window.__loaderFallback);
+    loader.remove();
+    intro();
+  }
   const breathe = gsap.to(iris, { turn: 0.5, duration: 3, ease: "power1.out", onUpdate: drawIris });
   ready.then(() => {
     breathe.kill();
+    if (arriving) return;
     clearTimeout(window.__loaderFallback);
     gsap.timeline({ onUpdate: drawIris, onComplete: () => loader.remove() })
       .to($("p", loader), { opacity: 0, duration: 0.3 }, 0)
@@ -340,5 +352,9 @@
     }
   });
 
-  addEventListener("load", () => ScrollTrigger.refresh());
+  addEventListener("load", () => {
+    ScrollTrigger.refresh();
+    // The pinned portfolio makes the page taller, so the browser's own jump lands short.
+    if (arriving) goTo(arriving, false);
+  });
 })();
