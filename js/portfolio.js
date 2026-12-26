@@ -36,18 +36,19 @@
     folders.forEach((f) => { f.hidden = id !== "all" && f.id !== id; });
     mark(id);
   };
-  const jumpTo = (el, smooth) => scrollTo({
-    top: el.getBoundingClientRect().top + scrollY - (el === gallery ? 0 : tabs.offsetHeight + 24),
-    behavior: smooth && !reduced ? "smooth" : "instant"
-  });
+  const jumpTo = (el, smooth) => {
+    const by = el.getBoundingClientRect().top - (el === gallery ? 0 : tabs.offsetHeight + 24);
+    // Gliding past hundreds of photos would load every one of them first, so long trips are instant.
+    const glide = smooth && !reduced && Math.abs(by) < innerHeight * 2;
+    scrollTo({ top: scrollY + by, behavior: glide ? "smooth" : "instant" });
+  };
   // The address decides what is shown, so links, refresh and the back button all agree.
-  const route = () => {
+  const route = (place) => {
     const el = location.hash && document.getElementById(location.hash.slice(1));
     const folder = el && el.closest(".folder");
-    if (!folder) { show("all"); if (el === gallery) jumpTo(gallery); return; }
-    if (el !== folder) { if (folder.hidden) show(folder.id); jumpTo(el); return; }
+    if (!folder) { show("all"); if (el === gallery && place !== false) jumpTo(gallery); return; }
     show(folder.id);
-    jumpTo(gallery);
+    if (place !== false) jumpTo(el === folder ? gallery : el);
   };
   $$("[data-show]").forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
@@ -57,11 +58,13 @@
   }));
   $$(".jump a").forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
+    const target = $(a.getAttribute("href"));
     history.pushState(null, "", a.getAttribute("href"));
-    jumpTo($(a.getAttribute("href")), true);
+    show(target.closest(".folder").id);
+    jumpTo(target, true);
   }));
   $(".top").addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); });
-  addEventListener("popstate", route);
+  addEventListener("popstate", () => route());
   history.scrollRestoration = "auto";
 
   /* While everything is shown, the tabs follow the scroll */
@@ -168,9 +171,15 @@
   }
   $(".year").textContent = new Date().getFullYear();
   if (location.hash) {
-    route();
-    // Fonts can shift the page while it loads, so settle the position once.
-    addEventListener("load", route, { once: true });
+    // After a refresh or the back button, the browser puts the visitor back where they were.
+    const returning = ["reload", "back_forward"].includes(performance.getEntriesByType("navigation")[0]?.type);
+    route(!returning);
+    if (!returning) {
+      // Fonts can shift the page while it loads, so settle once, unless the visitor is already moving.
+      let moved = false;
+      ["wheel", "touchstart", "pointerdown", "keydown"].forEach((ev) => addEventListener(ev, () => { moved = true; }, { once: true, passive: true }));
+      document.fonts?.ready.then(() => { if (!moved) route(); });
+    }
   }
   onScroll();
 })();
